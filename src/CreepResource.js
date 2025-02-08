@@ -1,10 +1,10 @@
-const { getCreep } = require("./squad");
+const { getRoomMineralType } = require("./Room");
 const {
-  withdrawFromSpawnOk,
-  withdrawFromContainerOk,
   withdrawFromStorageOk,
   storeHasResource,
   storeHasSpace,
+  getUsedCapacity,
+  getCapacity,
 } = require("./util.resourceManager");
 const {
   getStructures,
@@ -100,6 +100,12 @@ const withdrawFrom = (creep, target, resourceType = RESOURCE_ENERGY) => {
     (creep.withdraw(target, resourceType) !== OK ||
       creep.pos.getRangeTo(target) !== 1)
   ) {
+    if (
+      creep.memory.role == "harvester" &&
+      !creep.memory.resourceTypes.includes(resourceType)
+    ) {
+      creep.memory.resourceTypes.push(resourceType);
+    }
     creep.moveTo(target, { visualizePathStyle: { stroke: WITHDRAW_STROKE } });
     return true;
   }
@@ -129,12 +135,51 @@ const harvestFrom = (creep, target) => {
  * @param {Creep} creep
  * @param {Structure} target
  * @param {string} [resourceType=RESOURCE_ENERGY] RESOURCE_ENERGY by default
+ * @returns {boolean} true if transfer is successful, false otherwise
  */
 const transferTo = (creep, target, resourceType = RESOURCE_ENERGY) => {
-  if (creep.transfer(target, resourceType) == ERR_NOT_IN_RANGE) {
-    creep.moveTo(target, {
-      visualizePathStyle: { stroke: TRANSFER_STOKE },
-    });
+  if (target) {
+    if (creep.transfer(target, resourceType) == ERR_NOT_IN_RANGE) {
+      creep.moveTo(target, {
+        visualizePathStyle: { stroke: TRANSFER_STOKE },
+      });
+    }
+  }
+};
+
+/**
+ * Pick up nearby resource
+ * @param {Creep} creep
+ * @param {String} resourceType
+ * @returns {boolean} true if the pick-up if successful, false otherwise
+ */
+const pickupNearByResource = (creep, resourceType) => {
+  let resource = creep.pos.findInRange(FIND_DROPPED_RESOURCES, 3)[0];
+  if (resource && resource.resourceType == resourceType) {
+    return pickup(creep, resource);
+  }
+  return false;
+};
+
+/**
+ * Transfer specified resource type from one structure to another
+ * @param {Creep} creep
+ * @param {Structure} from
+ * @param {Structure} to
+ * @param {string} resourceType
+ */
+const transferBetween = (creep, from, to, resourceType) => {
+  if (creep && to) {
+    if (
+      from &&
+      storeHasSpace(creep, undefined, resourceType) &&
+      storeHasResource(from, undefined, resourceType) &&
+      creep.ticksToLive > 10
+    ) {
+      withdrawFrom(creep, from, resourceType);
+    } else {
+      transferTo(creep, to, resourceType);
+    }
   }
 };
 
@@ -177,15 +222,17 @@ const pickupDroppedResources = (creep) => {
     droppedResource.amount >= 10
   ) {
     resourceType = droppedResource.resourceType;
-    if (resourceType !== RESOURCE_ENERGY) {
+    if (resourceType !== RESOURCE_ENERGY && creep.memory.role == "harvester") {
       if (!creep.memory.resourceTypes) {
         creep.memory.resourceTypes = [];
       }
       if (!creep.memory.resourceTypes.includes(resourceType)) {
         creep.memory.resourceTypes.push(resourceType);
       }
+      return pickup(creep, droppedResource);
+    } else {
+      return pickup(creep, droppedResource);
     }
-    return pickup(creep, droppedResource);
   }
   return false;
 };
@@ -292,23 +339,33 @@ const withdrawFromRuin = (creep) => {
  * @returns {boolean} true if the withdraw is successful, false otherwise
  */
 const withdrawFromContainer = (creep) => {
-  let closestContainer = findClosestStructureWithResource(
-    creep,
-    STRUCTURE_CONTAINER
+  let containers = getContainers(creep.room).sort(
+    (a, b) => creep.pos.getRangeTo(a) - creep.pos.getRangeTo(b)
   );
-  if (closestContainer !== null && withdrawFromContainerOk(creep.room)) {
-    return withdrawFrom(creep, closestContainer);
+
+  for (let i = 0; i < containers.length; i++) {
+    let container = containers[i];
+    let roomMineralType = getRoomMineralType(creep.room.name);
+    let containerUsedCapacity = getUsedCapacity(container, "all");
+    let creepCapacity = getCapacity(creep);
+
+    if (containerUsedCapacity >= creepCapacity) {
+      if (
+        creep.memory.role == "harvester" &&
+        getUsedCapacity(container, roomMineralType) > creepCapacity
+      ) {
+        console.log(
+          creep.room.name,
+          "withdrawing",
+          roomMineralType,
+          "from container"
+        );
+        return withdrawFrom(creep, container, roomMineralType);
+      } else {
+        return withdrawFrom(creep, container);
+      }
+    }
   }
-  // let targets = getContainers(creep.room).sort(
-  //   (a, b) =>
-  //     -(
-  //       b.store.getFreeCapacity(RESOURCE_ENERGY) -
-  //       a.store.getFreeCapacity(RESOURCE_ENERGY)
-  //     )
-  // );
-  // if (targets.length > 0 && withdrawFromContainerOk(creep.room)) {
-  //   return withdrawFrom(creep, targets[0]);
-  // }
   return false;
 };
 
@@ -344,7 +401,11 @@ const withdrawFromTerminal = (creep) => {
  */
 const withdrawFromLink = (creep) => {
   let closestLink = findClosestStructureWithResource(creep, STRUCTURE_LINK);
-  if (closestLink !== null) {
+  if (
+    closestLink !== null &&
+    creep.pos.inRangeTo(closestLink, 5) &&
+    storeHasResource(closestLink, 400)
+  ) {
     return withdrawFrom(creep, closestLink);
   }
   return false;
@@ -418,6 +479,9 @@ const obtainResource = (creep, resourceOrigins, sourceId = 0) => {
 module.exports = {
   harvestFrom,
   withdrawFrom,
+  transferTo,
+  transferBetween,
+  pickupNearByResource,
   pickupDroppedResources,
   withdrawFromFriendlyTombstone,
   withdrawFromHostileTombstone,
