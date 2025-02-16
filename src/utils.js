@@ -24,22 +24,20 @@ const capitalize = (str) => {
  * Pad given string to a given length
  * @param {string} str string to be padded
  * @param {number} maxLength max length after padding
+ * @param {boolean} prefixPadding prefix padding to string if true, otherwise
+ *  suffix padding to string
+ * @param {string} padding the string as padding, default " "
  * @returns Padded string with the given max length
  */
 const padStr = (str, maxLength, prefixPadding = false, padding = " ") => {
   let padRepeat = maxLength - str.length;
-  if (padRepeat < 0) {
-    return str;
-  }
-
-  if (prefixPadding) {
-    return padding.repeat(padRepeat) + str;
-  }
-  return str + padding.repeat(maxLength - str.length);
+  if (padRepeat <= 0) return str;
+  if (prefixPadding) return padding.repeat(padRepeat) + str;
+  return str + padding.repeat(padRepeat);
 };
 
 /**
- * Convert a number to thousands (i.e. 1200 -> 1.2)
+ * Convert a number to thousands (e.g. 1200 -> 1.2)
  * @param {number} num
  * @param {number} numOfDecimalPlaces
  * @returns {number} the given number in thousands
@@ -49,7 +47,7 @@ const convertNumToThousands = (num, numOfDecimalPlaces) => {
 };
 
 /**
- * Convert a number to millions (i.e. 1,200,000 -> 1.2)
+ * Convert a number to millions (e.g. 1,200,000 -> 1.2)
  * @param {number} num
  * @param {number} numOfDecimalPlaces
  * @returns {number} the given number in millions
@@ -70,18 +68,15 @@ const roundTo = (num, numOfDecimalPlaces) => {
 };
 
 /**
- *
  * @param {number} number
- * @returns {string} progress in text form with units "K", "M"
+ * @returns {string} number with units "K", "M"
  */
 const parseNumber = (number) => {
-  if (number >= 1000000) {
-    return convertNumToMillions(number, 2) + "M";
-  } else if (number >= 1000) {
-    return convertNumToThousands(number, 2) + "K";
-  } else {
-    return `${number}`;
-  }
+  if (number >= 1000000) return convertNumToMillions(number, 2) + "M";
+  if (number >= 1000) return convertNumToThousands(number, 2) + "K";
+  if (number > -1000) return number.toString();
+  if (number > -1000000) return "-" + convertNumToThousands(-number, 2) + "K";
+  return "-" + convertNumToMillions(-number, 2) + "M";
 };
 
 module.exports = {

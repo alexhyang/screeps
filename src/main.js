@@ -9,7 +9,6 @@ const market = require("./market");
 const notifications = require("./notifications");
 
 module.exports.loop = function () {
-  logger.run();
   memoryManager.run();
   market.dealTransactions();
 
@@ -19,4 +18,5 @@ module.exports.loop = function () {
   squadJobManager.assignJobs();
   testScripts.run();
   notifications.run();
+  logger.run();
 };

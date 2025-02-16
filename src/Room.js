@@ -12,7 +12,7 @@ const {
   getEnergyAvailable,
   getEnergyCapacityAvailable,
   getUsedCapacity,
-  getFreeCapacity
+  getFreeCapacity,
 } = require("./util.resourceManager");
 const { parseNumber, roundTo, padStr } = require("./utils");
 const { getRoom } = require("./utils.game");
@@ -42,7 +42,8 @@ const getResourceMeta = (roomName) => {
  */
 const getDefenseMeta = (roomName) => {
   if (getMyRooms().includes(roomName)) {
-    let defenseHitsTarget = Memory.defenses[roomName].defenseHitsTarget;
+    let defenses = Memory.defenses[roomName];
+    let defenseHitsTarget = defenses ? defenses.defenseHitsTarget : 0;
     let numHealthyWallsRamparts = getHealthyDefenses(
       defenseHitsTarget,
       getRoom(roomName)
@@ -83,7 +84,7 @@ const getLowestDefenseHits = (roomName) => {
     .sort((a, b) => a.hits - b.hits)
     .filter((s) => !Memory.toDismantle.includes(s.id));
   return defenses.length == 0 ? maxHits : defenses[0].hits;
-}
+};
 
 /**
  * Get controller meta data of room with the given name
@@ -137,8 +138,10 @@ const getStorageMeta = (roomName) => {
   if (getMyRooms().includes(roomName)) {
     let target = getStorage(getRoom(roomName));
     if (target) {
-      return `${padStr(parseNumber(getUsedCapacity(target)), 7, true)} U|F ` +
-        `${padStr(parseNumber(getFreeCapacity(target)), 7, true)}`;
+      return (
+        `${padStr(parseNumber(getUsedCapacity(target)), 7, true)} U|F ` +
+        `${padStr(parseNumber(getFreeCapacity(target)), 7, true)}`
+      );
     }
     return "N/A";
   }
@@ -218,5 +221,5 @@ module.exports = {
   getStorageMeta,
   getContainerMeta,
   getRoomMineralType,
-  getRoomCommodityType
+  getRoomCommodityType,
 };

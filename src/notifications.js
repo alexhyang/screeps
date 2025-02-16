@@ -3,7 +3,7 @@ const { getTeam } = require("./squad");
 const { getResourceMeta, getDefenseMeta } = require("./Room");
 
 module.exports = {
-  run: function () {
+  run: function() {
     let msg;
     const timeNow = new Date(Date.now());
     const hrNow = timeNow.getHours();

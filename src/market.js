@@ -1,4 +1,4 @@
-const { blockedRooms } = require("./marketBlockedRooms");
+const { BLOCKED_ROOMS, DEMANDING_PARAMS } = require("./market.params");
 const { getUsedCapacity } = require("./util.resourceManager");
 const { getTerminal, getStorage } = require("./util.structureFinder");
 const { getRoom } = require("./utils.game");
@@ -31,23 +31,14 @@ const createOrder = (
   }
 };
 
-const DEMANDING_PARAM = [
-  // { resourceType: RESOURCE_HYDROGEN, minPrice: 127 },
-  // { resourceType: RESOURCE_KEANIUM, minPrice: 115 },
-  { resourceType: RESOURCE_OXIDANT, minPrice: 190 },
-  { resourceType: RESOURCE_ZYNTHIUM_BAR, minPrice: 175 },
-  { resourceType: RESOURCE_REDUCTANT, minPrice: 520 },
-  { resourceType: RESOURCE_KEANIUM_BAR, minPrice: 720 },
-];
-
 /**
  * Get demanding resources
  * @returns {string[]} a list of demanding resources
  */
 const getDemandingResources = () => {
   let demandingResources = [];
-  for (i in DEMANDING_PARAM) {
-    demandingResources.push(DEMANDING_PARAM[i].resourceType);
+  for (i in DEMANDING_PARAMS) {
+    demandingResources.push(DEMANDING_PARAMS[i].resourceType);
   }
   return demandingResources;
 };
@@ -58,20 +49,22 @@ const getDemandingResources = () => {
  * @returns {number} minimum price to start deals
  */
 const getMinPrice = (resourceType) => {
-  return DEMANDING_PARAM.find((r) => r.resourceType == resourceType).minPrice;
+  return DEMANDING_PARAMS.find((r) => r.resourceType == resourceType).minPrice;
 };
 
 /**
  * Get names of Room for deal
  * @param {string} resourceType
  * @returns {string[]} a list of names of rooms that have given resource type,
- *    return empty list if resourceType not defined in DEMANDING_PARAM
+ *    return empty list if resourceType not defined in DEMANDING_PARAMS
  */
 const getRoomsForDeal = (resourceType) => {
-  if (!Memory.market)
-    Memory.market = {};
+  if (!Memory.market) Memory.market = {};
 
-  if (!Memory.market[resourceType] || Memory.market[resourceType].length === 0) {
+  if (
+    !Memory.market[resourceType] ||
+    Memory.market[resourceType].length === 0
+  ) {
     switch (resourceType) {
       case RESOURCE_REDUCTANT:
         Memory.market[resourceType] = ["W35N43"];
@@ -146,7 +139,7 @@ const resetOrderCountDown = (countdown = 2400) => {
 const deal = (orderId, roomName, dealAmount = 5000, blockRoom = true) => {
   let order = Game.market.getOrderById(orderId);
   if (order) {
-    if (blockRoom && blockedRooms.includes(order.roomName)) {
+    if (blockRoom && BLOCKED_ROOMS.includes(order.roomName)) {
       console.log(
         `\n++++++++ Deal ${orderId} refused. Destination room blocked.++++++++\n\n`
       );
@@ -171,7 +164,11 @@ const dealOrders = (resourceType) => {
     let nextOrder = orders[0];
     if (nextOrder) {
       const { id, resourceType, price, amount, roomName } = nextOrder;
-      let sendCost = Game.market.calcTransactionCost(amount, myRoomName, roomName);
+      let sendCost = Game.market.calcTransactionCost(
+        amount,
+        myRoomName,
+        roomName
+      );
       console.log(
         `${myRoomName}->${roomName}:`,
         `id: ${id}`,
@@ -181,7 +178,7 @@ const dealOrders = (resourceType) => {
         `cost: ${sendCost}`
       );
 
-      if (blockedRooms.includes(roomName)) {
+      if (BLOCKED_ROOMS.includes(roomName)) {
         Memory.orders[resourceType].shift();
         return;
       }
@@ -206,7 +203,7 @@ const dealOrders = (resourceType) => {
           (a, b) =>
             getUsedCapacity(getTerminal(getRoom(b)), resourceType) -
             getUsedCapacity(getTerminal(getRoom(a)), resourceType)
-        )
+        );
       }
     }
   }

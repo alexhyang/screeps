@@ -21,8 +21,9 @@ const clearHostileMemory = () => {
  * Print current CPU Bucket value, if it's full, generate pixel
  */
 const cpuBucket = () => {
-  console.log("CPU Bucket:", Game.cpu.bucket);
-  if (Game.cpu.bucket == 10000) {
+  const cpu = Game.cpu.bucket;
+  console.log("CPU Bucket:", cpu);
+  if (cpu == 10000) {
     Game.cpu.generatePixel();
   }
 };
