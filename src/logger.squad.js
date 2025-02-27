@@ -63,7 +63,7 @@ const printTeamMembers = (teamMembers) => {
 };
 
 var squadLogger = {
-  printSquadInRoom: function (roomName) {
+  printSquadInRoom: function(roomName) {
     let roles = [
       "harvester",
       "builder",
