@@ -1,3 +1,5 @@
+const { getMyRooms } = require("./configAPI");
+
 /**
  * Clean memory of died creeps
  */
@@ -38,11 +40,22 @@ const decrementDebugCountdown = () => {
   }
 };
 
+/**
+  * Set up structures caching in memory
+  */
+const checkMemoryStructures = () => {
+  getMyRooms().forEach(roomName => {
+    if (!Memory.structures) Memory.structures = {};
+    if (!Memory.structures[roomName]) Memory.structures[roomName] = {};
+  })
+}
+
 module.exports = {
   run: () => {
     cleanNonExistingCreeps();
     cpuBucket();
     decrementDebugCountdown();
+    checkMemoryStructures();
   },
   clearHostileMemory,
 };

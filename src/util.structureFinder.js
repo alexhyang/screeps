@@ -1,3 +1,5 @@
+const { getById } = require("./utils.game");
+
 /**
  * Find all structures of specified type in the room
  * @param {string} structureType
@@ -30,7 +32,16 @@ const getSpawnByName = (spawnName) => {
  *    or empty array if not found
  */
 const getSpawns = (room) => {
-  return getStructures(STRUCTURE_SPAWN, room);
+  /** Update spawns in memory */
+  const updateSpawns = () => {
+    let spawns = getStructures(STRUCTURE_SPAWN, room);
+    Memory.structures[room.name].spawns = spawns.map(s => s.id);
+  }
+
+  if (!Memory.structures[room.name].spawns) updateSpawns();
+  let spawns = Memory.structures[room.name].spawns.map(getById);
+  if (spawns.includes(null)) updateSpawns();
+  return spawns;
 };
 
 /**
@@ -52,7 +63,16 @@ const getController = (room) => {
  *    or empty array if not found
  */
 const getContainers = (room) => {
-  return getStructures(STRUCTURE_CONTAINER, room);
+  /** Update containers in memory */
+  const updateContainers = () => {
+    let containers = getStructures(STRUCTURE_CONTAINER, room);
+    Memory.structures[room.name].containers = containers.map(s => s.id);
+  }
+
+  if (!Memory.structures[room.name].containers) updateContainers();
+  let containers = Memory.structures[room.name].containers.map(getById);
+  if (containers.includes(null)) updateContainers();
+  return containers;
 };
 
 /**
@@ -74,7 +94,17 @@ const getStorage = (room) => {
  *    or empty array if not found
  */
 const getTowers = (room) => {
-  return getStructures(STRUCTURE_TOWER, room);
+  /** Update towers in memory */
+  const updateTowers = () => {
+    let towers = getStructures(STRUCTURE_TOWER, room);
+    Memory.structures[room.name].towers = towers.map(t => t.id);
+  }
+
+  if (!Memory.structures[room.name].towers) updateTowers();
+
+  let towers = Memory.structures[room.name].towers.map(getById);
+  if (towers.includes(null)) updateTowers();
+  return towers;
 };
 
 /** Find all extensions in the given room
@@ -83,7 +113,16 @@ const getTowers = (room) => {
  *    or empty array if not found
  */
 const getExtensions = (room) => {
-  return getStructures(STRUCTURE_EXTENSION, room);
+  /** Update extensions in memory */
+  const updateExtensions = () => {
+    let extensions = getStructures(STRUCTURE_EXTENSION, room);
+    Memory.structures[room.name].extensions = extensions.map(e => e.id);
+  }
+
+  if (!Memory.structures[room.name].extensions) updateExtensions();
+  let extensions = Memory.structures[room.name].extensions.map(getById);
+  if (extensions.includes(null)) updateExtensions();
+  return extensions;
 };
 
 /** Find all links in the given room
@@ -110,7 +149,13 @@ const getLabs = (room) => {
  *    undefined if not found
  */
 const getExtractor = (room) => {
-  return getStructures(STRUCTURE_EXTRACTOR, room)[0];
+  if (!Memory.structures[room.name].extractor) {
+    let extractor = getStructures(STRUCTURE_EXTRACTOR, room)[0];
+    Memory.structures[room.name].extractor = extractor.id;
+    return extractor;
+  }
+
+  return getById(Memory.structures[room.name].extractor);
 };
 
 /** Find terminal in the given room
@@ -119,7 +164,13 @@ const getExtractor = (room) => {
  *    undefined if not found
  */
 const getTerminal = (room) => {
-  return getStructures(STRUCTURE_TERMINAL, room)[0];
+  if (!Memory.structures[room.name].terminal) {
+    let terminal = getStructures(STRUCTURE_TERMINAL, room)[0];
+    Memory.structures[room.name].terminal = terminal.id;
+    return terminal;
+  }
+
+  return getById(Memory.structures[room.name].terminal);
 };
 
 /** Find nuker in the given room
@@ -137,8 +188,36 @@ const getNuker = (room) => {
  *    undefined if not found
  */
 const getFactory = (room) => {
-  return getStructures(STRUCTURE_FACTORY, room)[0];
+  if (!Memory.structures[room.name].factory) {
+    let factory = getStructures(STRUCTURE_FACTORY, room)[0];
+    Memory.structures[room.name].factory = factory.id;
+    return factory;
+  }
+
+  return getById(Memory.structures[room.name].factory);
 };
+
+/**
+  *
+  */
+const getRamparts = (room) => {
+  getStructures(STRUCTURE_RAMPART, room);
+}
+
+/**
+  * Update Walls and Ramparts cache in memory
+  */
+const updateWallRamps = (room) => {
+  if (room) {
+    let wallRamps = room.find(FIND_STRUCTURES, {
+      filter: (s) =>
+      (s.structureType == STRUCTURE_WALL ||
+        s.structureType == STRUCTURE_RAMPART)
+    });
+    console.log("updating wallramps: ", room.name);
+    Memory.structures[room.name].wallRamps = wallRamps.map(s => s.id);
+  }
+}
 
 /**
  * Find all unhealthy walls and ramparts
@@ -148,16 +227,11 @@ const getFactory = (room) => {
  *    or empty array if not found
  */
 const getUnhealthyDefenses = (minHealthyHits, room) => {
-  if (room) {
-    let unhealthyDefenses = room.find(FIND_STRUCTURES, {
-      filter: (s) =>
-        (s.structureType == STRUCTURE_WALL ||
-          s.structureType == STRUCTURE_RAMPART) &&
-        s.hits < minHealthyHits,
-    });
-    return unhealthyDefenses;
-  }
-  return [];
+  if (!Memory.structures[room.name].wallRamps) updateWallRamps(room);
+  let wallRamps = Memory.structures[room.name].wallRamps.map(getById);
+  if (Game.time % 28800 == 0 || wallRamps.includes(null)) updateWallRamps(room);
+
+  return wallRamps.filter(s => s.hits < minHealthyHits);
 };
 
 /**
@@ -168,16 +242,11 @@ const getUnhealthyDefenses = (minHealthyHits, room) => {
  *    or empty array if not found
  */
 const getHealthyDefenses = (minHealthyHits, room) => {
-  if (room) {
-    let healthyDefenses = room.find(FIND_STRUCTURES, {
-      filter: (s) =>
-        (s.structureType == STRUCTURE_WALL ||
-          s.structureType == STRUCTURE_RAMPART) &&
-        s.hits >= minHealthyHits,
-    });
-    return healthyDefenses;
-  }
-  return [];
+  if (!Memory.structures[room.name].wallRamps) updateWallRamps(room);
+  let wallRamps = Memory.structures[room.name].wallRamps.map(getById);
+  if (Game.time % 28800 == 0 || wallRamps.includes(null)) updateWallRamps(room);
+
+  return wallRamps.filter(s => s.hits >= minHealthyHits);
 };
 
 /**
