@@ -51,7 +51,7 @@ const harvestMineral = (creep) => {
 
 module.exports = {
   /** @param {Creep} creep **/
-  run: function (creep) {
+  run: function(creep) {
     if (storeHasSpace(creep)) {
       pickupNearByResource(creep, getRoomMineralType(creep.room.name));
       harvestMineral(creep);

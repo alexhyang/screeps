@@ -97,7 +97,11 @@ const getTargetToDeliverEnergy = (creep) => {
   }
 
   let terminal = getTerminal(creep.room);
-  if (terminal && getUsedCapacity(terminal) < 30000) {
+  if (
+    terminal &&
+    getUsedCapacity(terminal) < 30000 &&
+    getFreeCapacity(terminal) > 1000
+  ) {
     return terminal;
   }
 

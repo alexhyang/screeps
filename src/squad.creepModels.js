@@ -109,13 +109,14 @@ let MODELS = {
     name: "NH",
     body: { claim: 1, work: 1, carry: 1, move: 3 },
   },
+  // === army ===
   DEFENDER: {
     name: "D1",
     body: { ranged_attack: 1, move: 1 },
   },
   DEFENDER2: {
     name: "D2",
-    body: { ranged_attack: 6, move: 8, heal: 2 },
+    body: { attack: 3, ranged_attack: 6, move: 11, heal: 2 },
   },
   ARCHER: {
     name: "archer",

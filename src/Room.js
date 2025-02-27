@@ -28,8 +28,8 @@ const getResourceMeta = (roomName) => {
     let resourceMeta =
       `${getEnergyMeta(roomName)}, ` +
       `STG (${getStorageMeta(roomName)}), ` +
-      `TMN (${getTerminalMeta(roomName)}), ` +
-      `CTN (${getContainerMeta(roomName)})`;
+      `TMN (${getTerminalMeta(roomName)}), `;
+    // `CTN (${getContainerMeta(roomName)})`;
     return resourceMeta;
   }
 };
@@ -176,6 +176,7 @@ const getTerminalMeta = (roomName, padding = true) => {
     let mineralType = getRoomMineralType(roomName);
     let commodityType = getRoomCommodityType(mineralType);
     return (
+      `${terminal.cooldown},` +
       padStr(parseNumber(getUsedCapacity(terminal)), 7, true) +
       ", " +
       `${padStr(commodityType, 12, true)} ` +
