@@ -9,11 +9,13 @@ const attack = (creep, enemy) => {
 };
 
 const heal = (creep) => {
-  const target = creep.pos.findClosestByRange(FIND_MY_CREEPS, {
-    filter: function (object) {
-      return object.hits < object.hitsMax;
-    },
-  });
+  const targets = creep.room
+    .find(FIND_MY_CREEPS, {
+      filter: (o) => o.hits < o.hitsMax,
+    })
+    .sort((a, b) => a.hits - b.hits);
+  let target = targets[0];
+
   if (target) {
     if (creep.heal(target) == ERR_NOT_IN_RANGE) {
       creep.moveTo(target);
@@ -22,28 +24,20 @@ const heal = (creep) => {
 };
 
 const deploy = (creep, targetRoomName) => {
-  creep.moveTo(new RoomPosition(25, 25, targetRoomName));
+  // creep.moveTo(new RoomPosition(14, 15, targetRoomName));
 };
 
 module.exports = {
-  run: (creep, assignedRoomName = "W34N43") => {
-    if (getMyRooms().includes(assignedRoomName)) {
-      let closestRampart = creep.pos.findClosestByRange(FIND_STRUCTURES, {
-        filter: { structureType: STRUCTURE_RAMPART },
-      });
-      if (creep.room.find(FIND_HOSTILE_CREEPS).length == 0) {
-        creep.moveTo(19, 6);
-      }
-    }
-    const enemy = creep.pos.findClosestByRange(FIND_HOSTILE_CREEPS);
+  run: (creep, assignedRoomName = "W37N43") => {
+    // attack
+    const enemy = creep.pos.findClosestByRange(FIND_HOSTILE_CREEPS, {
+      filter: object => object.getActiveBodyparts(HEAL) > 0
+    });
+
     if (enemy) {
+      creep.moveTo(new RoomPosition(31, 47, "W37N43"));
       attack(creep, enemy);
-      if (creep.pos.inRangeTo(enemy, 2)) {
-        deploy(creep, assignedRoomName);
-      }
       heal(creep);
-    } else if (creep.room.name !== assignedRoomName) {
-      deploy(creep, assignedRoomName);
     }
     heal(creep);
   },

@@ -105,6 +105,10 @@ let MODELS = {
     name: "C20",
     body: { carry: 20, move: 10 },
   },
+  CARRIER_51: {
+    name: "C5",
+    body: { carry: 5, move: 1 },
+  },
   CLAIMER: {
     name: "NH",
     body: { claim: 1, work: 1, carry: 1, move: 3 },

@@ -154,8 +154,9 @@ const deal = (orderId, roomName, dealAmount = 5000, blockRoom = true) => {
 /**
  * Deal orders of given resource type from specified room
  * @param {string} resourceType
+ * @param {boolean} enableBlock
  */
-const dealOrders = (resourceType) => {
+const dealOrders = (resourceType, enableBlock) => {
   let orders = Memory.orders[resourceType];
   let myRoomName = getRoomsForDeal(resourceType)[0];
 
@@ -178,7 +179,7 @@ const dealOrders = (resourceType) => {
         `cost: ${sendCost}`
       );
 
-      if (BLOCKED_ROOMS.includes(roomName)) {
+      if (enableBlock && BLOCKED_ROOMS.includes(roomName)) {
         Memory.orders[resourceType].shift();
         return;
       }
@@ -188,7 +189,7 @@ const dealOrders = (resourceType) => {
         getUsedCapacity(terminal) > sendCost &&
         getUsedCapacity(terminal, resourceType) > nextOrder.amount
       ) {
-        let result = deal(id, myRoomName, amount);
+        let result = deal(id, myRoomName, amount, enableBlock);
         console.log("market.dealOrders", result);
         if (
           !result ||
@@ -211,20 +212,33 @@ const dealOrders = (resourceType) => {
 
 /**
  * Deal orders of given resource type from specified room
+ * @param {boolean} enableBlock default = true
+ * @param {string} resourceType default = "all"
  */
-const dealOrdersInMemory = (resourceType = "all") => {
+const dealOrdersInMemory = (enableBlock = true, resourceType = "all") => {
   if (resourceType !== "all") {
-    dealOrders(resourceType);
+    dealOrders(resourceType, enableBlock);
   } else {
     console.log("dealing all types...");
     let resourceTypes = Object.keys(Memory.orders);
     resourceTypes.forEach((t) => {
       if (Memory.orders[t].length > 0) {
-        dealOrders(t);
+        dealOrders(t, enableBlock);
       }
     });
   }
 };
+
+/**
+  * Return total number of pending orders
+  */
+const getNumPendingOrder = () => {
+  let num = 0;
+  for (const resourceType in Memory.orders) {
+    num += Memory.orders[resourceType].length;
+  }
+  return num;
+}
 
 module.exports = {
   dealTransactions: () => {
@@ -233,10 +247,13 @@ module.exports = {
     } else {
       Memory.orderCountdown--;
     }
+    console.log("=== Order update in:", Memory.orderCountdown, "===");
+    console.log("Number of pending orders: ", getNumPendingOrder());
     if (shouldUpdateOrders()) {
       updateOrdersInMemory();
       resetOrderCountDown(500);
     }
     dealOrdersInMemory();
+    // resetOrderCountDown(3);
   },
 };

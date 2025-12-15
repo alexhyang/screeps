@@ -69,7 +69,7 @@ const getContainers = (room) => {
     Memory.structures[room.name].containers = containers.map(s => s.id);
   }
 
-  if (!Memory.structures[room.name].containers) updateContainers();
+  if (Game.time % 1000 == 0) updateContainers();
   let containers = Memory.structures[room.name].containers.map(getById);
   if (containers.includes(null)) updateContainers();
   return containers;

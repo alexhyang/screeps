@@ -1,5 +1,6 @@
 const { getMyRooms, getRoomConfig } = require("./configAPI");
 const { storeHasResource } = require("./util.resourceManager");
+const { parseNumber } = require("./utils");
 const {
   getTowers,
   getUnhealthyDefenses,
@@ -8,7 +9,10 @@ const {
 const { getRoom } = require("./utils.game");
 const { getLowestDefenseHits } = require("./Room");
 
-const STORAGE_ENERGY_RESERVE = 300000;
+const STORAGE_ENERGY_RESERVE = 50000;
+const MAX_DEF_HITS = 100000000;
+const INC_FACTOR = 10;
+const INIT_DEF_TARGET = 100000;
 
 /**
  * Let the tower repair unhealthy walls and ramparts if any
@@ -17,6 +21,10 @@ const STORAGE_ENERGY_RESERVE = 300000;
  * @returns {boolean} true if job assigned successfully, false otherwise
  */
 const repairUnhealthyDefenses = (tower, minRepairRange = 51) => {
+  if (!Memory.defenses) {
+    return;
+  }
+
   const { minTowerEnergyToRepair } = getRoomConfig(tower.room.name).tower;
 
   let defensesToRepair = getUnhealthyDefenses(
@@ -29,6 +37,7 @@ const repairUnhealthyDefenses = (tower, minRepairRange = 51) => {
 
   if (
     defensesToRepair.length > 0 &&
+    defensesToRepair[0].hits <= MAX_DEF_HITS &&
     tower.store.getUsedCapacity(RESOURCE_ENERGY) >= minTowerEnergyToRepair
   ) {
     tower.repair(defensesToRepair[0]);
@@ -206,30 +215,37 @@ const calibrateHitsTargets = (roomName) => {
 
   if (!Memory.defenses[roomName]) {
     Memory.defenses[roomName] = {
-      base: 2175,
-      inc: 10000,
-      defenseHitsTarget: 10000,
+      inc: INIT_DEF_TARGET,
+      defenseHitsTarget: 0,
     };
     return;
   }
 
-  const { base, inc, defenseHitsTarget } = Memory.defenses[roomName];
+  const { inc, defenseHitsTarget } = Memory.defenses[roomName];
   let lowestDefHits = getLowestDefenseHits(roomName);
-  console.log(roomName, base, lowestDefHits, "->", defenseHitsTarget);
+  let numDefenses = getUnhealthyDefenses(
+    WALL_HITS_MAX,
+    getRoom(roomName)
+  ).length;
+  console.log(
+    roomName,
+    lowestDefHits,
+    "->",
+    defenseHitsTarget,
+    `(${parseNumber(lowestDefHits - defenseHitsTarget)})`,
+    `(${numDefenses})`,
+    `inc @ ${inc}`
+  );
+  Memory.defenses[roomName].inc = Math.floor(
+    (STORAGE_ENERGY_RESERVE / numDefenses) * INC_FACTOR
+  );
   if (
     storeHasResource(getStorage(getRoom(roomName)), STORAGE_ENERGY_RESERVE) &&
     lowestDefHits >= defenseHitsTarget
   ) {
-    Memory.defenses[roomName].base--;
-    let numDefenses = getUnhealthyDefenses(
-      WALL_HITS_MAX,
-      getRoom(roomName)
-    ).length;
-    Memory.defenses[roomName].inc = Math.floor(
-      (STORAGE_ENERGY_RESERVE / numDefenses) * 10
-    );
-    Memory.defenses[roomName].defenseHitsTarget =
-      inc * Math.floor(Game.time / 28800 - base);
+    Memory.defenses[roomName].defenseHitsTarget +=
+      Memory.defenses[roomName].inc;
+    console.log(roomName, "defenseHitsTarget updated");
   }
 };
 
@@ -239,13 +255,12 @@ const calibrateHitsTargets = (roomName) => {
 const activateTowers = () => {
   getMyRooms().forEach(activateTowersInRoom);
   getMyRooms().forEach(calibrateHitsTargets);
-  // getMyRooms().forEach(roomName => {
-  //   Memory.defenses[roomName] = {
-  //     base: 2175,
-  //     inc: 10000,
-  //     defenseHitsTarget: 10000
-  //   };
-  // });
+  getMyRooms().forEach((roomName) => {
+    //   Memory.defenses[roomName] = {
+    //     inc: 10000,
+    //     defenseHitsTarget: 0
+    //   };
+  });
 };
 
 module.exports = {
