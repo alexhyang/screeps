@@ -35,8 +35,8 @@ const getSpawns = (room) => {
   /** Update spawns in memory */
   const updateSpawns = () => {
     let spawns = getStructures(STRUCTURE_SPAWN, room);
-    Memory.structures[room.name].spawns = spawns.map(s => s.id);
-  }
+    Memory.structures[room.name].spawns = spawns.map((s) => s.id);
+  };
 
   if (!Memory.structures[room.name].spawns) updateSpawns();
   let spawns = Memory.structures[room.name].spawns.map(getById);
@@ -66,8 +66,8 @@ const getContainers = (room) => {
   /** Update containers in memory */
   const updateContainers = () => {
     let containers = getStructures(STRUCTURE_CONTAINER, room);
-    Memory.structures[room.name].containers = containers.map(s => s.id);
-  }
+    Memory.structures[room.name].containers = containers.map((s) => s.id);
+  };
 
   if (Game.time % 1000 == 0) updateContainers();
   let containers = Memory.structures[room.name].containers.map(getById);
@@ -97,8 +97,8 @@ const getTowers = (room) => {
   /** Update towers in memory */
   const updateTowers = () => {
     let towers = getStructures(STRUCTURE_TOWER, room);
-    Memory.structures[room.name].towers = towers.map(t => t.id);
-  }
+    Memory.structures[room.name].towers = towers.map((t) => t.id);
+  };
 
   if (!Memory.structures[room.name].towers) updateTowers();
 
@@ -116,8 +116,8 @@ const getExtensions = (room) => {
   /** Update extensions in memory */
   const updateExtensions = () => {
     let extensions = getStructures(STRUCTURE_EXTENSION, room);
-    Memory.structures[room.name].extensions = extensions.map(e => e.id);
-  }
+    Memory.structures[room.name].extensions = extensions.map((e) => e.id);
+  };
 
   if (!Memory.structures[room.name].extensions) updateExtensions();
   let extensions = Memory.structures[room.name].extensions.map(getById);
@@ -198,26 +198,26 @@ const getFactory = (room) => {
 };
 
 /**
-  *
-  */
+ *
+ */
 const getRamparts = (room) => {
   getStructures(STRUCTURE_RAMPART, room);
-}
+};
 
 /**
-  * Update Walls and Ramparts cache in memory
-  */
+ * Update Walls and Ramparts cache in memory
+ */
 const updateWallRamps = (room) => {
   if (room) {
     let wallRamps = room.find(FIND_STRUCTURES, {
       filter: (s) =>
-      (s.structureType == STRUCTURE_WALL ||
-        s.structureType == STRUCTURE_RAMPART)
+        s.structureType == STRUCTURE_WALL ||
+        s.structureType == STRUCTURE_RAMPART,
     });
     console.log("updating wallramps: ", room.name);
-    Memory.structures[room.name].wallRamps = wallRamps.map(s => s.id);
+    Memory.structures[room.name].wallRamps = wallRamps.map((s) => s.id);
   }
-}
+};
 
 /**
  * Find all unhealthy walls and ramparts
@@ -231,7 +231,7 @@ const getUnhealthyDefenses = (minHealthyHits, room) => {
   let wallRamps = Memory.structures[room.name].wallRamps.map(getById);
   if (Game.time % 28800 == 0 || wallRamps.includes(null)) updateWallRamps(room);
 
-  return wallRamps.filter(s => s.hits < minHealthyHits);
+  return wallRamps.filter((s) => s.hits < minHealthyHits);
 };
 
 /**
@@ -246,7 +246,7 @@ const getHealthyDefenses = (minHealthyHits, room) => {
   let wallRamps = Memory.structures[room.name].wallRamps.map(getById);
   if (Game.time % 28800 == 0 || wallRamps.includes(null)) updateWallRamps(room);
 
-  return wallRamps.filter(s => s.hits >= minHealthyHits);
+  return wallRamps.filter((s) => s.hits >= minHealthyHits);
 };
 
 /**

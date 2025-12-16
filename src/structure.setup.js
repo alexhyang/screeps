@@ -108,7 +108,7 @@ const sendEnergy = (
 /**
  *
  */
-const balanceEnergyAmongRooms = () => { };
+const balanceEnergyAmongRooms = () => {};
 
 /**
  * Set up terminals in my rooms
@@ -263,7 +263,8 @@ const runMineralProduction = (
     }
   }
 
-  if (storeHasResource(storage, 80000, commodityType) &&
+  if (
+    storeHasResource(storage, 80000, commodityType) &&
     !storeHasResource(terminal, 200000, commodityType)
   ) {
     transferBetween(hauler, storage, terminal, commodityType);
@@ -282,7 +283,7 @@ const setUpFactories = () => {
 };
 
 module.exports = {
-  run: function() {
+  run: function () {
     setUpLinks();
     setUpTerminals();
     setUpFactories();

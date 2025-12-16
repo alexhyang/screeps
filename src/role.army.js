@@ -31,7 +31,7 @@ module.exports = {
   run: (creep, assignedRoomName = "W37N43") => {
     // attack
     const enemy = creep.pos.findClosestByRange(FIND_HOSTILE_CREEPS, {
-      filter: object => object.getActiveBodyparts(HEAL) > 0
+      filter: (object) => object.getActiveBodyparts(HEAL) > 0,
     });
 
     if (enemy) {

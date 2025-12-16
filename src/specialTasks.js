@@ -7,7 +7,11 @@ const {
 const { getCreep } = require("./squad");
 const MODELS = require("./squad.creepModels");
 const { recruitCreep } = require("./squad.recruiter");
-const { storeIsEmpty, getUsedCapacity, getCapacity } = require("./util.resourceManager");
+const {
+  storeIsEmpty,
+  getUsedCapacity,
+  getCapacity,
+} = require("./util.resourceManager");
 const { getTerminal, getStorage } = require("./util.structureFinder");
 const { getById } = require("./utils.game");
 
@@ -173,7 +177,9 @@ const dismantleJobs = (
   //   return target != undefined && target != null;
   // })
 
-  let targets = targetIds.map(getById).filter((t) => t != undefined && t != null);
+  let targets = targetIds
+    .map(getById)
+    .filter((t) => t != undefined && t != null);
   if (targets.length > 0) {
     creepNames.forEach((name) => {
       let creep = getCreep(name);
