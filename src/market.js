@@ -230,15 +230,15 @@ const dealOrdersInMemory = (enableBlock = true, resourceType = "all") => {
 };
 
 /**
-  * Return total number of pending orders
-  */
+ * Return total number of pending orders
+ */
 const getNumPendingOrder = () => {
   let num = 0;
   for (const resourceType in Memory.orders) {
     num += Memory.orders[resourceType].length;
   }
   return num;
-}
+};
 
 module.exports = {
   dealTransactions: () => {

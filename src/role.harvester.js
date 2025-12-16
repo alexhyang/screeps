@@ -157,7 +157,11 @@ const findDeliveryTarget = (creep) => {
       }
 
       let factory = getFactory(creep.room);
-      if (factory && getUsedCapacity(factory) < 25000 && !storeIsFull(factory)) {
+      if (
+        factory &&
+        getUsedCapacity(factory) < 25000 &&
+        !storeIsFull(factory)
+      ) {
         return factory;
       }
 
@@ -185,7 +189,7 @@ const checkResourceTypes = (creep) => {
 
 module.exports = {
   /** @param {Creep} creep **/
-  run: function(creep) {
+  run: function (creep) {
     if (!creep.memory.resourceTypes) {
       creep.memory.resourceTypes = [];
     }
